@@ -1,0 +1,632 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import QuoteWidget from '../../components/QuoteWidget.astro';
+import PriceTable from '../../components/PriceTable.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import FAQ from '../../components/FAQ.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { siteConfig } from '../../../site.config';
+import { getAllCities, getNearbyCities } from '../../lib/cities';
+import localContentRaw from '../../data/local-content.json';
+
+const localContent = localContentRaw as Record<string, {
+  intro: string;
+  local_tip: string;
+  history_anecdote: string;
+  faq_local: { q: string; a: string }[];
+  market_data: string;
+  price_breakdown?: string;
+  energy_class_info?: string;
+  local_materials?: string;
+  contractor_guide?: string;
+  timeline_local?: string;
+  external_links: { label: string; url: string; desc: string }[];
+  internal_links: { label: string; url: string }[];
+  water_hardness?: string;
+  housing_stats?: string;
+  regulatory_info?: string;
+  technical_specs?: string;
+  seismic_info?: string;
+  layout: string[];
+}>;
+
+export function getStaticPaths() {
+  const allCities = getAllCities();
+  return allCities.map(city => ({
+    params: { city: city.slug },
+    props: { city },
+  }));
+}
+
+const { city } = Astro.props;
+const nearbyCities = getNearbyCities(city, 8);
+const lc = localContent[city.slug];
+
+const seed = city.slug.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+
+function hash(str) {
+  return str.split('').reduce((a, c, i) => a + c.charCodeAt(0) * (i + 1), 0);
+}
+
+function priceVar(base, seedVal, region, cityName) {
+  let multiplier = 1.0;
+  if (cityName === 'Milano') multiplier = 1.30;
+  else if (cityName === 'Roma') multiplier = 1.20;
+  else if (['Firenze', 'Bologna', 'Venezia'].includes(cityName)) multiplier = 1.15;
+  else {
+    const nord = ['Lombardia', 'Veneto', 'Piemonte', 'Liguria', 'Trentino-Alto Adige', 'Trentino Alto Adige', 'Friuli-Venezia Giulia', 'Friuli Venezia Giulia', "Valle d'Aosta", 'Emilia-Romagna', 'Emilia Romagna'];
+    const centro = ['Toscana', 'Lazio', 'Umbria', 'Marche', 'Abruzzo'];
+    const sud = ['Campania', 'Puglia', 'Molise', 'Basilicata', 'Calabria'];
+    const isole = ['Sicilia', 'Sardegna'];
+    
+    if (nord.includes(region)) multiplier = 1.10;
+    else if (centro.includes(region)) multiplier = 1.00;
+    else if (sud.includes(region)) multiplier = 0.85;
+    else if (isole.includes(region)) multiplier = 0.80;
+  }
+  const variation = 0.93 + (hash(String(seedVal)) % 15) / 100;
+  return Math.round(base * multiplier * variation);
+}
+
+const pMin = priceVar(250, seed, city.region, city.name);
+const pMax = priceVar(1200, seed, city.region, city.name);
+
+// Spec H1 & Title & Description patterns
+const title = `Preventivi ristrutturazione a ${city.name} | Confronta gratis 2026`;
+const description = `Cerchi preventivi per ristrutturazione a ${city.name}? Confronta fino a 4 offerte gratuite da imprese verificate nella tua zona. 100% gratis e senza impegno.`;
+
+// Build FAQ items
+const localFaqItems = lc?.faq_local
+  ? lc.faq_local.map(f => ({ q: f.q, a: f.a }))
+  : [];
+const faqItems = [
+  ...localFaqItems,
+  ...siteConfig.faq.slice(0, 3).map(f => ({
+    q: f.q.replace('{city}', city.name),
+    a: f.a.replace('{city}', city.name),
+  })),
+];
+
+// OpenStreetMap embed URL
+const osmBbox = `${(city.lng - 0.025).toFixed(4)},${(city.lat - 0.018).toFixed(4)},${(city.lng + 0.025).toFixed(4)},${(city.lat + 0.018).toFixed(4)}`;
+const osmUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${osmBbox}&layer=mapnik&marker=${city.lat},${city.lng}`;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": `${siteConfig.niche.name} a ${city.name}`,
+    "description": description,
+    "areaServed": {
+      "@type": "City",
+      "name": city.name,
+      "postalCode": city.zip,
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": city.lat,
+        "longitude": city.lng
+      }
+    },
+    "provider": { "@type": "LocalBusiness", "name": siteConfig.name, "url": `https://${siteConfig.domain}/preventivi-ristrutturazione/${city.slug}/` },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": `https://${siteConfig.domain}` },
+      { "@type": "ListItem", "position": 2, "name": "Preventivi Locali", "item": `https://${siteConfig.domain}/annuaire/` },
+      { "@type": "ListItem", "position": 3, "name": city.name, "item": `https://${siteConfig.domain}/preventivi-ristrutturazione/${city.slug}/` },
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqItems.map(f => ({
+      "@type": "Question",
+      "name": f.q.replace('{city}', city.name),
+      "acceptedAnswer": { "@type": "Answer", "text": f.a.replace('{city}', city.name) }
+    }))
+  }
+];
+
+const introVariants = [
+  "Pianificare con cura le fasi del cantiere è essenziale per ottimizzare il budget",
+  "Il 2026 offre importanti opportunità grazie ai bonus edilizi confermati",
+  "Rinnovare casa aumenta la classe energetica e riduce sensibilmente le bollette",
+  "Affidarsi a ditte edili referenziate tutela la sicurezza strutturale del tuo immobile",
+  "I costi variano in base alle finiture e alla complessità degli impianti tecnologici",
+  "Confrontare più preventivi gratuiti permette di risparmiare fino al 30% sui lavori",
+  "La ristrutturazione chiavi in mano è la scelta ideale per evitare disagi e imprevisti",
+  "Conoscere i prezzi di mercato della propria provincia aiuta a valutare con criterio"
+];
+
+const introVar = introVariants[seed % introVariants.length];
+const introSpintax = `Cerchi preventivi per ristrutturazione a **${city.name}**? ${introVar}. Confronta fino a 4 offerte gratuite da imprese verificate nella tua zona. Le ditte edili operanti nella provincia di **${city.deptName}** propongono generalmente tariffe comprese tra **${pMin.toLocaleString('it-IT')}€** e **${pMax.toLocaleString('it-IT')}€** al mq per un intervento di ristrutturazione.`;
+
+const benefits = [
+  `**Aumento di valore** immobiliare per il tuo immobile a ${city.name}: **+15% - 25%**`,
+  `Imprese **selezionate e verificate** nella provincia di ${city.deptName}`,
+  `Accesso alle detrazioni fiscali **Bonus Casa 50% & Ecobonus** nel 2026`,
+  `Opere edili ed impiantistiche eseguite a **regola d'arte**`,
+  `Progettazione personalizzata degli spazi: **ristrutturazione interni moderni**`,
+  `Preventivi gratuiti e **sopralluogo tecnico senza impegno**`,
+];
+
+const shuffledBenefits = [...benefits].sort((a, b) => {
+  const ha = a.charCodeAt(seed % a.length);
+  const hb = b.charCodeAt(seed % b.length);
+  return ha - hb;
+});
+---
+
+<BaseLayout title={title} description={description} canonical={`/preventivi-ristrutturazione/${city.slug}/`} jsonLd={jsonLd}>
+  <!-- Hero -->
+  <section class="gradient-hero text-white py-12 md:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs items={[
+        { label: "Preventivi Locali", href: "/annuaire/" },
+        { label: city.region, href: `/provincia/${city.deptCode.toLowerCase()}/` },
+        { label: city.name, href: `/preventivi-ristrutturazione/${city.slug}/` },
+      ]} />
+      <div class="grid lg:grid-cols-5 gap-10 items-start mt-6">
+        <div class="lg:col-span-3">
+          <h1 class="text-2xl md:text-4xl font-extrabold leading-tight mb-6">
+            Preventivi ristrutturazione a {city.name} — Confronta gratis {city.zip}
+          </h1>
+          <div class="mb-8 space-y-4">
+            <p class="text-gray-200 leading-relaxed text-base" set:html={introSpintax} />
+            {lc && <p class="text-gray-300 leading-relaxed text-sm font-medium" set:html={lc.intro.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')} />}
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 mb-8">
+            {shuffledBenefits.map((b) => (
+              <div class="flex items-start gap-2 bg-white/5 backdrop-blur-sm rounded-lg px-4 py-3 border border-white/10">
+                <span class="text-green-400 mt-0.5 font-bold">✓</span>
+                <span class="text-sm text-gray-200" set:html={b.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')} />
+              </div>
+            ))}
+          </div>
+          <a href="#devis-form" class="inline-block bg-accent-500 hover:bg-accent-600 text-white font-extrabold px-6 py-3.5 rounded-xl transition-all shadow-lg text-base hover:scale-[1.02] pulse-cta border-none">
+            📋 Richiedi 4 preventivi gratuiti a {city.name}
+          </a>
+        </div>
+        <div class="lg:col-span-2" id="devis-form">
+          <div class="sticky top-20">
+            <QuoteWidget keyword={`${siteConfig.niche.name} ${city.name}`} city={city.name} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+    {lc && (
+      <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">
+          🏗️ Guida alla ristrutturazione casa a {city.name} ({city.deptCode})
+        </h2>
+        <div class="prose max-w-none text-gray-600 space-y-4 font-medium text-sm md:text-base leading-relaxed">
+          <div class="bg-brand-50 border-l-4 border-brand-500 p-4 rounded-r-lg my-6">
+            <h3 class="text-brand-900 font-extrabold text-base mb-2">💡 Consiglio locale — {city.name}</h3>
+            <p class="text-brand-800 text-sm" set:html={lc.local_tip} />
+          </div>
+          <p class="italic text-gray-500 border-l-2 border-gray-200 pl-4 py-1">
+            📜 {lc.history_anecdote}
+          </p>
+        </div>
+      </section>
+    )}
+
+    <!-- Dynamic Shuffled Content Layout Chunks -->
+    {lc?.layout?.slice(0, 4).map((sectionId) => (
+      (sectionId === 'price_breakdown' && lc.price_breakdown && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            💰 Prezzi dettagliati per tipo di intervento — {city.name} ({city.zip})
+          </h2>
+          <p class="text-sm text-gray-500 mb-4 font-medium">
+            Costi medi indicativi per la ristrutturazione edilizia nel comune di <strong>{city.name}</strong> e nella provincia di {city.deptName}. Prezzi aggiornati al 2026, IVA esclusa.
+          </p>
+          <div class="overflow-x-auto border border-gray-150 rounded-xl p-4 bg-gray-50 font-medium" set:html={lc.price_breakdown} />
+        </section>
+      )) ||
+      (sectionId === 'market_data' && lc.market_data && (
+        <section class="bg-gradient-to-r from-brand-50 to-brand-100 rounded-2xl border border-brand-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            📊 Dati di mercato e prezzi medi locali — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.market_data} />
+        </section>
+      )) ||
+      (sectionId === 'contractor_guide' && lc.contractor_guide && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🔍 Come scegliere l'impresa di ristrutturazione a {city.name}
+          </h2>
+          <div class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.contractor_guide} />
+        </section>
+      )) ||
+      (sectionId === 'timeline_local' && lc.timeline_local && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            ⏱️ Tempistiche e pianificazione del cantiere a {city.name}
+          </h2>
+          <div class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.timeline_local} />
+        </section>
+      )) ||
+      (sectionId === 'energy_class_info' && lc.energy_class_info && (
+        <section class="bg-green-50 rounded-2xl border border-green-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            ⚡ Classe energetica e APE — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.energy_class_info} />
+        </section>
+      )) ||
+      (sectionId === 'local_materials' && lc.local_materials && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🧱 Materiali consigliati per ristrutturare a {city.name}
+          </h2>
+          <div class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.local_materials} />
+        </section>
+      )) ||
+      (sectionId === 'regulatory_info' && lc.regulatory_info && (
+        <section class="bg-amber-50 rounded-2xl border border-amber-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            📋 Normativa e permessi a {city.name} ({city.deptCode})
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.regulatory_info} />
+        </section>
+      )) ||
+      (sectionId === 'water_hardness' && lc.water_hardness && (
+        <section class="bg-cyan-50 rounded-2xl border border-cyan-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            💧 Qualità dell'acqua e impatto sugli impianti — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.water_hardness} />
+        </section>
+      )) ||
+      (sectionId === 'housing_stats' && lc.housing_stats && (
+        <section class="bg-purple-50 rounded-2xl border border-purple-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🏠 Patrimonio immobiliare a {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.housing_stats} />
+        </section>
+      )) ||
+      (sectionId === 'technical_specs' && lc.technical_specs && (
+        <section class="bg-gray-50 rounded-2xl border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🔧 Specifiche tecniche consigliate — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.technical_specs} />
+        </section>
+      )) ||
+      (sectionId === 'seismic_info' && lc.seismic_info && (
+        <section class="bg-red-50 rounded-2xl border border-red-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            ⚠️ Adeguamento sismico e sicurezza — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.seismic_info} />
+        </section>
+      ))
+    ))}
+
+    <!-- 📍 OpenStreetMap Embed -->
+    <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">
+        📍 Interventi a {city.name} — Area di copertura
+      </h2>
+      <p class="text-sm text-gray-500 mb-4 font-medium">
+        Il servizio di preventivi copre capillarmente <strong>{city.name}</strong> ({city.zip}) e tutti i comuni limitrofi nella provincia di {city.deptName}. Le imprese edili partner operano in un raggio di 15-30 km dal centro di {city.name}.
+      </p>
+      <div class="rounded-xl overflow-hidden border border-gray-200">
+        <iframe
+          src={osmUrl}
+          width="100%"
+          height="320"
+          style="border:0"
+          loading="lazy"
+          title={`Mappa di ${city.name} — zona di intervento per la ristrutturazione edilizia`}
+          referrerpolicy="no-referrer"
+        ></iframe>
+      </div>
+      <p class="text-xs text-gray-400 mt-2 text-right">
+        Coordinate: {city.lat.toFixed(4)}°N, {city.lng.toFixed(4)}°E — © <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener nofollow" class="underline hover:text-brand-500">OpenStreetMap</a>
+      </p>
+    </section>
+
+    {lc?.layout?.slice(4, 8).map((sectionId) => (
+      (sectionId === 'price_breakdown' && lc.price_breakdown && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            💰 Prezzi dettagliati per tipo di intervento — {city.name} ({city.zip})
+          </h2>
+          <p class="text-sm text-gray-500 mb-4 font-medium">
+            Costi medi indicativi per la ristrutturazione edilizia nel comune di <strong>{city.name}</strong> e nella provincia di {city.deptName}. Prezzi aggiornati al 2026, IVA esclusa.
+          </p>
+          <div class="overflow-x-auto border border-gray-150 rounded-xl p-4 bg-gray-50 font-medium" set:html={lc.price_breakdown} />
+        </section>
+      )) ||
+      (sectionId === 'market_data' && lc.market_data && (
+        <section class="bg-gradient-to-r from-brand-50 to-brand-100 rounded-2xl border border-brand-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            📊 Dati di mercato e prezzi medi locali — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.market_data} />
+        </section>
+      )) ||
+      (sectionId === 'contractor_guide' && lc.contractor_guide && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🔍 Come scegliere l'impresa di ristrutturazione a {city.name}
+          </h2>
+          <div class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.contractor_guide} />
+        </section>
+      )) ||
+      (sectionId === 'timeline_local' && lc.timeline_local && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            ⏱️ Tempistiche e pianificazione del cantiere a {city.name}
+          </h2>
+          <div class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.timeline_local} />
+        </section>
+      )) ||
+      (sectionId === 'energy_class_info' && lc.energy_class_info && (
+        <section class="bg-green-50 rounded-2xl border border-green-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            ⚡ Classe energetica e APE — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.energy_class_info} />
+        </section>
+      )) ||
+      (sectionId === 'local_materials' && lc.local_materials && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🧱 Materiali consigliati per ristrutturare a {city.name}
+          </h2>
+          <div class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.local_materials} />
+        </section>
+      )) ||
+      (sectionId === 'regulatory_info' && lc.regulatory_info && (
+        <section class="bg-amber-50 rounded-2xl border border-amber-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            📋 Normativa e permessi a {city.name} ({city.deptCode})
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.regulatory_info} />
+        </section>
+      )) ||
+      (sectionId === 'water_hardness' && lc.water_hardness && (
+        <section class="bg-cyan-50 rounded-2xl border border-cyan-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            💧 Qualità dell'acqua e impatto sugli impianti — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.water_hardness} />
+        </section>
+      )) ||
+      (sectionId === 'housing_stats' && lc.housing_stats && (
+        <section class="bg-purple-50 rounded-2xl border border-purple-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🏠 Patrimonio immobiliare a {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.housing_stats} />
+        </section>
+      )) ||
+      (sectionId === 'technical_specs' && lc.technical_specs && (
+        <section class="bg-gray-50 rounded-2xl border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🔧 Specifiche tecniche consigliate — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.technical_specs} />
+        </section>
+      )) ||
+      (sectionId === 'seismic_info' && lc.seismic_info && (
+        <section class="bg-red-50 rounded-2xl border border-red-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            ⚠️ Adeguamento sismico e sicurezza — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.seismic_info} />
+        </section>
+      ))
+    ))}
+
+    <section>
+      <p class="text-sm text-gray-500 mb-4 font-medium">
+        * I prezzi riportati di seguito sono stime medie rilevate sul territorio nazionale. A {city.name} ({city.region}) le tariffe reali possono variare in base alla complessità e alla qualità dei materiali scelti.
+      </p>
+      <PriceTable />
+    </section>
+
+    {lc?.layout?.slice(8).map((sectionId) => (
+      (sectionId === 'price_breakdown' && lc.price_breakdown && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            💰 Prezzi dettagliati per tipo di intervento — {city.name} ({city.zip})
+          </h2>
+          <p class="text-sm text-gray-500 mb-4 font-medium">
+            Costi medi indicativi per la ristrutturazione edilizia nel comune di <strong>{city.name}</strong> e nella provincia di {city.deptName}. Prezzi aggiornati al 2026, IVA esclusa.
+          </p>
+          <div class="overflow-x-auto border border-gray-150 rounded-xl p-4 bg-gray-50 font-medium" set:html={lc.price_breakdown} />
+        </section>
+      )) ||
+      (sectionId === 'market_data' && lc.market_data && (
+        <section class="bg-gradient-to-r from-brand-50 to-brand-100 rounded-2xl border border-brand-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            📊 Dati di mercato e prezzi medi locali — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.market_data} />
+        </section>
+      )) ||
+      (sectionId === 'contractor_guide' && lc.contractor_guide && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🔍 Come scegliere l'impresa di ristrutturazione a {city.name}
+          </h2>
+          <div class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.contractor_guide} />
+        </section>
+      )) ||
+      (sectionId === 'timeline_local' && lc.timeline_local && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            ⏱️ Tempistiche e pianificazione del cantiere a {city.name}
+          </h2>
+          <div class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.timeline_local} />
+        </section>
+      )) ||
+      (sectionId === 'energy_class_info' && lc.energy_class_info && (
+        <section class="bg-green-50 rounded-2xl border border-green-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            ⚡ Classe energetica e APE — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.energy_class_info} />
+        </section>
+      )) ||
+      (sectionId === 'local_materials' && lc.local_materials && (
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🧱 Materiali consigliati per ristrutturare a {city.name}
+          </h2>
+          <div class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.local_materials} />
+        </section>
+      )) ||
+      (sectionId === 'regulatory_info' && lc.regulatory_info && (
+        <section class="bg-amber-50 rounded-2xl border border-amber-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            📋 Normativa e permessi a {city.name} ({city.deptCode})
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.regulatory_info} />
+        </section>
+      )) ||
+      (sectionId === 'water_hardness' && lc.water_hardness && (
+        <section class="bg-cyan-50 rounded-2xl border border-cyan-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            💧 Qualità dell'acqua e impatto sugli impianti — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.water_hardness} />
+        </section>
+      )) ||
+      (sectionId === 'housing_stats' && lc.housing_stats && (
+        <section class="bg-purple-50 rounded-2xl border border-purple-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🏠 Patrimonio immobiliare a {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.housing_stats} />
+        </section>
+      )) ||
+      (sectionId === 'technical_specs' && lc.technical_specs && (
+        <section class="bg-gray-50 rounded-2xl border border-gray-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            🔧 Specifiche tecniche consigliate — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.technical_specs} />
+        </section>
+      )) ||
+      (sectionId === 'seismic_info' && lc.seismic_info && (
+        <section class="bg-red-50 rounded-2xl border border-red-200 p-6 md:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-3">
+            ⚠️ Adeguamento sismico e sicurezza — {city.name}
+          </h2>
+          <p class="text-gray-700 leading-relaxed text-sm font-medium" set:html={lc.seismic_info} />
+        </section>
+      ))
+    ))}
+
+    <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">
+        ⚙️ Fasi dei lavori per ristrutturare a {city.name}
+      </h2>
+      <div class="prose max-w-none text-gray-600 space-y-6 font-medium">
+        <div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2">Intervento completo o parziale?</h3>
+          <div class="grid sm:grid-cols-2 gap-4 mt-3">
+            <div class="bg-gray-50 rounded-xl p-4 border border-gray-150">
+              <h4 class="font-bold text-gray-900 text-sm">Ristrutturazione parziale o finiture</h4>
+              <p class="text-xs text-gray-600 mt-1">Intervento leggero ed estetico. Include tinteggiatura, posa piastrelle, cartongesso o piccoli adeguamenti impiantistici.</p>
+              <span class="text-xs text-accent-500 font-extrabold mt-2 block font-data">A partire da 250€ al mq</span>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-4 border border-gray-150">
+              <h4 class="font-bold text-gray-900 text-sm">Ristrutturazione totale chiavi in mano</h4>
+              <p class="text-xs text-gray-600 mt-1">Intervento profondo con rifacimento integrale degli impianti idrico, termico ed elettrico, demolizione tramezzi e finiture.</p>
+              <span class="text-xs text-accent-500 font-extrabold mt-2 block font-data">A partire da 900€ al mq</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2">Come si svolgono i lavori a {city.name}</h3>
+          <ol class="space-y-3 mt-3 list-decimal list-inside text-sm">
+            <li><strong>Sopralluogo tecnico gratuito</strong> — Un professionista locale effettua il rilievo delle misure e verifica le problematiche strutturali o impiantistiche.</li>
+            <li><strong>Preventivo analitico</strong> — Ricevi un computo metrico stimato dettagliato con la suddivisione delle singole voci di costo.</li>
+            <li><strong>Pratiche amministrative (CILA/SCIA)</strong> — Il tecnico abilitato presenta la documentazione in Comune prima di allestire il cantiere.</li>
+            <li><strong>Demolizioni e rimozioni</strong> — Smantellamento dei vecchi pavimenti, intonaci degradati, rimozione infissi e trasporto macerie a discarica speciale.</li>
+            <li><strong>Impiantistica e massetti</strong> — Posa di nuove reti elettriche, idrauliche e riscaldamento, getto del massetto e intonacatura pareti.</li>
+            <li><strong>Posa finiture e Collaudo</strong> — Posa pavimenti (gres, parquet), pittura, montaggio frutti elettrici, sanitari e certificazione finale degli impianti.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <ProcessSteps />
+
+    <!-- FAQ -->
+    <FAQ items={faqItems} cityName={city.name} />
+
+    {lc?.external_links && lc.external_links.length > 0 && (
+      <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">🔗 Risorse utili e link istituzionali — {city.name}</h2>
+        <p class="text-sm text-gray-500 mb-4 font-medium">Link istituzionali per consultare i regolamenti edilizi, le agevolazioni fiscali e i dati di mercato per il comune di {city.name}.</p>
+        <div class="grid sm:grid-cols-2 gap-3">
+          {lc.external_links.map((link) => (
+            <a href={link.url} target="_blank" rel="noopener nofollow sponsored" class="flex items-start gap-3 bg-gray-50 rounded-xl p-4 border border-gray-150 hover:border-brand-500 hover:shadow-sm transition-all group">
+              <span class="text-brand-500 mt-0.5">🏛️</span>
+              <div>
+                <span class="font-bold text-gray-900 group-hover:text-brand-500 text-sm block transition-colors">{link.label}</span>
+                <span class="text-xs text-gray-500">{link.desc}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {lc?.internal_links && lc.internal_links.length > 0 && (
+      <section class="bg-brand-50 rounded-2xl border border-brand-100 p-6 md:p-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">📚 Guide correlate ed elenco provinciale</h2>
+        <div class="flex flex-wrap gap-2">
+          {lc.internal_links.map((link) => (
+            <a href={link.url + (link.url.endsWith('/') ? '' : '/')} class="bg-white border border-brand-200 rounded-lg px-4 py-2 hover:border-brand-500 hover:shadow-sm transition-all text-sm font-bold text-gray-700 hover:text-brand-500">
+              → {link.label}
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section>
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">
+        📍 Imprese vicino a {city.name}
+      </h2>
+      <p class="text-gray-500 text-sm mb-6 font-medium">Le nostre imprese edili partner intervengono anche nei comuni adiacenti a {city.name}</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {nearbyCities.map((nc) => (
+          <a href={`/preventivi-ristrutturazione/${nc.slug}/`} class="bg-white border border-gray-250 rounded-xl px-4 py-3 hover:border-brand-500 hover:shadow-md transition-all group text-center">
+            <span class="font-bold text-gray-900 group-hover:text-brand-500 text-sm block">{nc.name}</span>
+            <span class="text-xs text-gray-400">{nc.zip} • {nc.deptName}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="pb-20 md:pb-0">
+      <div class="bg-gradient-to-r from-brand-700 to-brand-900 rounded-2xl p-8 text-center text-white">
+        <h2 class="text-xl md:text-2xl font-bold mb-3">
+          Richiedi fino a 4 preventivi gratuiti per la tua ristrutturazione a {city.name}
+        </h2>
+        <p class="text-gray-300 mb-5 text-sm font-medium">
+          Servizio 100% Gratuito • Senza alcun impegno • Imprese locali nella tua zona
+        </p>
+        <a href="#devis-form" class="inline-block bg-accent-500 hover:bg-accent-600 text-white font-extrabold px-8 py-3.5 rounded-xl transition-all shadow-lg hover:scale-[1.02] pulse-cta border-none">
+          Richiedi Preventivo Gratis →
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

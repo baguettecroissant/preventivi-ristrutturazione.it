@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../../site.config';
+---
+
+<BaseLayout
+  title={`Chi Siamo | ${siteConfig.name}`}
+  description={`Scopri chi si cela dietro a ${siteConfig.domain} ed il nostro impegno nel connettere clienti e ditte edili.`}
+  canonical="/chi-siamo/"
+>
+  <section class="gradient-hero text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="text-3xl md:text-4xl font-extrabold mb-4">
+        📋 Chi Siamo
+      </h1>
+      <p class="text-gray-300 text-lg max-w-xl mx-auto font-medium">
+        Il portale indipendente italiano dedicato al confronto gratuito di preventivi per la ristrutturazione edilizia.
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+    <div class="bg-white rounded-2xl border border-gray-250 p-6 md:p-8 shadow-sm space-y-6 text-gray-700 font-medium leading-relaxed">
+      <h2 class="text-xl font-bold text-gray-900 border-b border-gray-100 pb-2">La nostra missione</h2>
+      <p>
+        Ristrutturare una casa è uno dei progetti economici e personali più rilevanti per una famiglia o un investitore. Spesso, tuttavia, districarsi tra le tariffe della manodopera, la scelta dei materiali, le normative comunali e la ricerca di ditte serie si rivela estremamente complesso.
+      </p>
+      <p>
+        <strong>{siteConfig.domain}</strong> è nato con un obiettivo chiaro: semplificare questo processo. Offriamo un servizio totalmente gratuito di intermediazione per connettere in modo rapido e trasparente chiunque abbia un progetto di ristrutturazione con le migliori imprese edili referenziate del proprio territorio.
+      </p>
+      
+      <h2 class="text-xl font-bold text-gray-900 border-b border-gray-100 pb-2">I nostri valori</h2>
+      <ul class="list-disc list-inside space-y-2">
+        <li><strong>Trasparenza:</strong> Nessun costo nascosto. I preventivi formulati dalle ditte partner sono gratuiti e non vincolanti.</li>
+        <li><strong>Qualità:</strong> Collaboriamo solo con imprese regolarmente iscritte alla Camera di Commercio, in possesso di partita IVA attiva e con regolarità contributiva verificata (DURC).</li>
+        <li><strong>Risparmio:</strong> Il confronto virtuoso tra ditte edili concorrenti garantisce ai nostri utenti tariffe fino al 30% inferiori rispetto alla media di mercato.</li>
+      </ul>
+
+      <h2 class="text-xl font-bold text-gray-900 border-b border-gray-100 pb-2">Come ci sosteniamo?</h2>
+      <p>
+        Il nostro servizio per gli utenti è e rimarrà sempre <strong>gratuito al 100%</strong>. Per sostenere le spese di gestione del portale, collaboriamo con piattaforme nazionali di lead generation (come Edilnet.it) che ci riconoscono una piccola provvigione pubblicitaria per ogni contatto qualificato che riusciamo ad indirizzare alla loro rete di professionisti.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

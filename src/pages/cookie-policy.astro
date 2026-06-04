@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../../site.config';
+---
+
+<BaseLayout
+  title={`Cookie Policy | ${siteConfig.name}`}
+  description={`Informativa dettagliata sull'utilizzo dei cookie da parte di ${siteConfig.domain}.`}
+  canonical="/cookie-policy/"
+  noindex={true}
+>
+  <section class="gradient-hero text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="text-3xl md:text-4xl font-extrabold mb-4">
+        🍪 Cookie Policy
+      </h1>
+      <p class="text-gray-300 text-lg max-w-xl mx-auto font-medium">
+        Uso dei cookie sul portale {siteConfig.domain}.
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+    <div class="bg-white rounded-2xl border border-gray-250 p-6 md:p-8 shadow-sm space-y-6 text-gray-700 font-medium leading-relaxed text-sm">
+      <p>
+        I cookie sono piccoli file di testo che i siti visitati dagli utenti inviano al loro terminale, dove vengono memorizzati per essere trasmessi agli stessi siti alla visita successiva. Questo sito utilizza diverse tipologie di cookie per migliorare l'esperienza di navigazione.
+      </p>
+
+      <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-1 uppercase tracking-wider">1. Cookie Tecnici (Strettamente necessari)</h2>
+      <p>
+        Sono indispensabili per il corretto funzionamento del sito e per l'erogazione dei servizi richiesti dall'utente. Non richiedono il consenso preventivo per l'installazione in quanto legati a funzionalità tecniche basilari.
+      </p>
+
+      <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-1 uppercase tracking-wider">2. Cookie Statistici e Analytics</h2>
+      <p>
+        Utilizziamo strumenti statistici di terze parti (come Google Analytics 4) per analizzare il traffico sul sito ed identificare le pagine più lette. Questi cookie sono configurati per anonimizzare l'indirizzo IP dell'utente e non consentono il tracciamento incrociato o l'identificazione personale.
+      </p>
+
+      <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-1 uppercase tracking-wider">3. Cookie di Affiliazione Pubblicitaria (Edilnet)</h2>
+      <p>
+        Quando l'utente clicca sui link diretti ad Edilnet o invia il modulo mock, potrebbero essere installati cookie di tracciamento dell'affiliazione. Questi cookie servono esclusivamente a verificare l'origine del traffico per l'attribuzione delle provvigioni pubblicitarie e hanno una durata predefinita di 90 giorni.
+      </p>
+
+      <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-1 uppercase tracking-wider">4. Disabilitare i Cookie</h2>
+      <p>
+        L'utente può scegliere di disabilitare o bloccare l'installazione dei cookie modificando direttamente le impostazioni di sicurezza del proprio browser internet (Chrome, Firefox, Safari, Edge). Disabilitare i cookie tecnici potrebbe compromettere alcune funzionalità grafiche del Portale.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

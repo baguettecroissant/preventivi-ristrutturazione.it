@@ -1,0 +1,62 @@
+---
+import { siteConfig } from '../../site.config';
+---
+
+<section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+  <h2 class="text-2xl font-bold text-gray-900 mb-2">
+    💰 Listino Prezzi {siteConfig.name} 2026
+  </h2>
+  <p class="text-sm text-gray-500 mb-6">{siteConfig.pricingNote}</p>
+
+  <!-- Mobile Cards -->
+  <div class="md:hidden space-y-3">
+    {siteConfig.pricing.map((row) => (
+      <div class="bg-gray-50 rounded-xl p-4 border border-gray-150">
+        <h3 class="font-bold text-gray-900 text-sm mb-1">{row.service}</h3>
+        <p class="text-brand-700 font-extrabold text-lg font-data">{row.price}</p>
+        <p class="text-xs text-gray-500 mt-1">{row.details}</p>
+      </div>
+    ))}
+  </div>
+
+  <!-- Desktop Table -->
+  <div class="hidden md:block overflow-x-auto">
+    <table class="w-full">
+      <thead>
+        <tr class="bg-gray-50 text-sm text-gray-600 border-b border-gray-200">
+          <th class="px-4 py-3 text-left font-bold rounded-tl-lg">Tipo di Lavoro / Intervento</th>
+          <th class="px-4 py-3 text-left font-bold">Fascia di Prezzo</th>
+          <th class="px-4 py-3 text-left font-bold rounded-tr-lg">Dettagli e Descrizione</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-150 text-sm">
+        {siteConfig.pricing.map((row) => (
+          <tr class="hover:bg-gray-50/50 transition-colors">
+            <td class="px-4 py-4 font-bold text-gray-900">{row.service}</td>
+            <td class="px-4 py-4 font-extrabold text-brand-700 whitespace-nowrap font-data">{row.price}</td>
+            <td class="px-4 py-4 text-gray-600">{row.details}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Aides Section -->
+{siteConfig.aids && (
+  <section class="bg-brand-50 rounded-2xl border border-brand-200 p-6 md:p-8 mt-6">
+    <h2 class="text-2xl font-bold text-gray-900 mb-2">
+      🏛️ Detrazioni Fiscali & Agevolazioni 2026
+    </h2>
+    <p class="text-sm text-brand-800 mb-6">Grazie alle agevolazioni statali attive in Italia, puoi risparmiare sensibilmente sulle spese sostenute per ristrutturare casa.</p>
+    <div class="grid sm:grid-cols-2 gap-4">
+      {siteConfig.aids.map((aid) => (
+        <div class="bg-white rounded-xl p-4 border border-brand-100 shadow-sm">
+          <h3 class="font-bold text-gray-900 text-sm">{aid.name}</h3>
+          <p class="text-brand-600 font-extrabold text-lg mt-1 font-data">{aid.amount}</p>
+          <p class="text-xs text-gray-500 mt-1">{aid.condition}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+)}

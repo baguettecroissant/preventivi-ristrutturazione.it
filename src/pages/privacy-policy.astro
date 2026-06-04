@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../../site.config';
+---
+
+<BaseLayout
+  title={`Privacy Policy | ${siteConfig.name}`}
+  description={`Informativa sul trattamento dei dati personali ai sensi del Regolamento UE 2016/679 (GDPR).`}
+  canonical="/privacy-policy/"
+  noindex={true}
+>
+  <section class="gradient-hero text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="text-3xl md:text-4xl font-extrabold mb-4">
+        🔒 Privacy Policy
+      </h1>
+      <p class="text-gray-300 text-lg max-w-xl mx-auto font-medium">
+        Informativa sul trattamento dei dati personali (GDPR) per il portale {siteConfig.domain}.
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+    <div class="bg-white rounded-2xl border border-gray-250 p-6 md:p-8 shadow-sm space-y-6 text-gray-700 font-medium leading-relaxed text-sm">
+      <p>
+        La presente informativa descrive le modalità con cui {siteConfig.domain} (di seguito \"il Portale\") raccoglie, utilizza e protegge i dati personali dei propri utenti nel pieno rispetto del Regolamento UE 2016/679 (Regolamento Generale sulla Protezione dei Dati o GDPR) e della normativa nazionale italiana vigente.
+      </p>
+
+      <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-1 uppercase tracking-wider">1. Titolare del Trattamento</h2>
+      <p>
+        Il Portale opera come editore editoriale indipendente ed affiliato pubblicitario. Per qualsiasi richiesta relativa alla privacy o per esercitare i tuoi diritti di accesso, puoi contattarci all'indirizzo email indicato nella pagina <a href="/contatti/" class="text-brand-700 underline">Contatti</a>.
+      </p>
+
+      <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-1 uppercase tracking-wider">2. Dati Raccolti e Finalità</h2>
+      <p>
+        Il Portale non memorizza né tratta direttamente dati sensibili o dati identificativi degli utenti a fini di profilazione commerciale propria. Le categorie di dati trattati includono:
+      </p>
+      <ul class="list-disc list-inside space-y-2">
+        <li><strong>Dati di navigazione:</strong> Indirizzi IP, cookie tecnici, pagine visualizzate per fini statistici anonimi (Google Analytics).</li>
+        <li><strong>Dati di contatto:</strong> I dati inseriti nel modulo contatti (Nome, Email, Messaggio) vengono utilizzati esclusivamente per rispondere alle specifiche richieste degli utenti.</li>
+        <li><strong>Dati per richieste preventivi:</strong> Quando l'utente utilizza il form Mock di preventivo e viene reindirizzato a Edilnet.it, il trattamento dei dati personali avviene direttamente sulla piattaforma di destinazione del partner, che opera come Titolare autonomo del Trattamento in base alla propria informativa privacy.</li>
+      </ul>
+
+      <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-1 uppercase tracking-wider">3. Diritti dell'Interessato</h2>
+      <p>
+        In conformità al GDPR, l'utente ha il diritto in qualsiasi momento di esercitare i propri diritti:
+      </p>
+      <ul class="list-disc list-inside space-y-2">
+        <li>Diritto di accesso e rettifica dei propri dati.</li>
+        <li>Diritto alla cancellazione (oblio) o alla limitazione del trattamento.</li>
+        <li>Diritto di opporsi al trattamento per motivi di marketing o statistici.</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

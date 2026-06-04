@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* === Custom Design Tokens — Preventivi Ristrutturazione === */
+@theme {
+  --color-brand-50: #ECFDF5;
+  --color-brand-100: #D1FAE5;
+  --color-brand-200: #A7F3D0;
+  --color-brand-300: #6EE7B7;
+  --color-brand-500: #047857; /* Secondary — hover */
+  --color-brand-600: #065F46; /* Primary — Verde scuro */
+  --color-brand-700: #065F46;
+  --color-brand-800: #064E3B;
+  --color-brand-900: #022C22;
+
+  --color-accent-400: #F87171;
+  --color-accent-500: #DC2626; /* CTA — Rosso urgenza/azione */
+  --color-accent-600: #B91C1C; /* CTA hover */
+
+  --color-dark: #111827;
+  --color-bg-light: #F9FAFB;
+  --color-card-border: #D1D5DB;
+  --color-highlight-bg: #FEF3C7;
+}
+
+/* === Global Styles === */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #111827;
+  background-color: #F9FAFB;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Manrope', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* Monospace for prices and data */
+.font-data {
+  font-family: 'Roboto Mono', monospace;
+}
+
+/* === Hero Gradient — Deep Emerald / Forest Green === */
+.gradient-hero {
+  background: linear-gradient(135deg, #022C22 0%, #065F46 55%, #047857 100%);
+}
+
+/* === Pulse animation for main CTA button === */
+.pulse-cta {
+  animation: pulseLight 2s infinite;
+}
+
+@keyframes pulseLight {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+/* === Sticky CTA Animation === */
+.sticky-cta-enter {
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* === FAQ Accordion === */
+details summary {
+  cursor: pointer;
+  list-style: none;
+}
+details summary::-webkit-details-marker {
+  display: none;
+}
+details[open] summary .faq-chevron {
+  transform: rotate(180deg);
+}
+.faq-chevron {
+  transition: transform 0.2s ease;
+}
+
+/* === Cards with subtle borders === */
+.card-subtle {
+  background: white;
+  border: 1px solid #D1D5DB;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
